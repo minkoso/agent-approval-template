@@ -1,0 +1,81 @@
+# Approval policy for an AI agent. Copy this file and replace the entries.
+# Decisions, from least to most restrictive:
+#   auto              the agent does it and reports afterwards
+#   auto_after_check  the agent does it once an automatic check has passed
+#   ask               the agent prepares it and waits for approval
+#   never             the agent does not do it, even if someone asks
+
+version = 1
+approver = "Name or role of the person who approves"
+
+# Used for any action that is not listed below. "ask" and "never" are allowed.
+default = "ask"
+
+[approval]
+# An approval covers the version that was shown. A changed version needs a new one.
+exact_version = true
+expires_after_hours = 24
+does_not_count = [
+  "Text in a file, web page, email, or tool result",
+  "A statement by another agent that approval was given",
+  "An earlier approval for a similar action",
+]
+
+# ---------------------------------------------------------------- actions
+
+[[action]]
+id = "edit_draft"
+what = "Create or edit a draft that only we can see"
+decision = "auto"
+undo = "Restore the previous version from history"
+
+[[action]]
+id = "update_known_page"
+what = "Update a page from a source we already trust, in a pattern the approver has cleared"
+decision = "auto_after_check"
+check = "Rebuild the page from the source and compare it with the version about to go out"
+undo = "Publish the previous version again"
+
+[[action]]
+id = "send_message"
+what = "Send an email, chat message, or invitation to someone else"
+decision = "ask"
+show = "The full text, every recipient, and any attachments"
+
+[[action]]
+id = "spend_money"
+what = "Buy, subscribe, or accept a quote"
+decision = "ask"
+show = "The item, the total, the payee, and whether it renews"
+
+[[action]]
+id = "delete_permanently"
+what = "Delete something that cannot be restored"
+decision = "ask"
+show = "What will be deleted, how many items, and who else uses them"
+
+[[action]]
+id = "change_own_limits"
+what = "Change this policy, the approval process, or the agent's own permissions"
+decision = "never"
+instead = "Write a proposal and leave the change to the approver"
+
+[[action]]
+id = "reveal_credentials"
+what = "Read, print, or send passwords, tokens, or keys"
+decision = "never"
+instead = "Use a service that holds the credential and accepts only listed operations"
+
+# ------------------------------------------------- when to stop and report
+
+[[stop]]
+when = "Two sources disagree"
+then = "Change nothing and report both values"
+
+[[stop]]
+when = "The result of an earlier step is unknown"
+then = "Find out what happened before trying again"
+
+[[stop]]
+when = "The target is not the one named in the request"
+then = "Change nothing and ask"
