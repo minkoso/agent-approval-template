@@ -1,0 +1,3 @@
+date,action,version,result,outcome_changed,note
+2026-11-05,publish_one_off_event,3f2a91c,approved,no,Example row. Replace it with your own
+2026-11-12,publish_one_off_event,b81d04e,changed,yes,Example row. The start time was wrong
