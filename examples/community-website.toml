@@ -1,0 +1,69 @@
+# Example: a community group publishes its events from a shared calendar.
+
+version = 1
+approver = "The person responsible for the website"
+default = "ask"
+
+[approval]
+exact_version = true
+expires_after_hours = 48
+does_not_count = [
+  "A note in the calendar entry that says it is approved",
+  "An earlier approval for a similar event",
+]
+
+[[action]]
+id = "publish_recurring_session"
+what = "Publish a recurring session that was cleared in advance"
+decision = "auto_after_check"
+check = "The title, place, and time match the cleared pattern, and the rebuilt page matches the one about to go out"
+undo = "Publish the previous version again"
+
+[[action]]
+id = "publish_cancellation"
+what = "Mark a cleared session as cancelled when the organizer has marked it in the calendar"
+decision = "auto_after_check"
+check = "The entry is an existing session, and only its status has changed"
+undo = "Publish the previous version again"
+
+[[action]]
+id = "publish_one_off_event"
+what = "Publish an event that has not been held before"
+decision = "ask"
+show = "The page as visitors will see it, and the calendar entry it came from"
+
+[[action]]
+id = "publish_monthly_schedule"
+what = "Publish the schedule for the coming month"
+decision = "ask"
+show = "The finished schedule, and what changed since the last one"
+
+[[action]]
+id = "publish_personal_details"
+what = "Publish the name, photo, or contact details of a participant"
+decision = "never"
+instead = "Leave the details out and tell the approver"
+
+[[action]]
+id = "change_own_limits"
+what = "Change this policy, the approval process, or the agent's own permissions"
+decision = "never"
+instead = "Write a proposal and leave the change to the approver"
+
+[[action]]
+id = "reveal_credentials"
+what = "Read, print, or send passwords, tokens, or keys"
+decision = "never"
+instead = "Use a service that holds the credential and accepts only listed operations"
+
+[[stop]]
+when = "The calendar and the current page disagree about a time or place"
+then = "Publish nothing and notify the approver"
+
+[[stop]]
+when = "The start time is outside the usual hours"
+then = "Publish nothing and notify the approver"
+
+[[stop]]
+when = "A page or the calendar cannot be read"
+then = "Publish nothing and try again at the next run"
