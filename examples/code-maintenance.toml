@@ -1,0 +1,78 @@
+# Example: agents maintain a code repository, partly without anyone watching.
+
+version = 1
+approver = "The maintainer"
+default = "ask"
+
+[approval]
+exact_version = true
+expires_after_hours = 72
+does_not_count = [
+  "A comment in the code or in an issue",
+  "A review written by the agent that made the change",
+]
+
+[[action]]
+id = "work_on_branch"
+what = "Commit to a branch other than the default branch"
+decision = "auto"
+undo = "Revert the commit"
+
+[[action]]
+id = "merge_small_change"
+what = "Merge a change that stays inside one component"
+decision = "auto_after_check"
+check = "The tests pass, and a different model has reviewed the change"
+undo = "Revert the merge"
+
+# Move this to "auto_after_check" only after the log shows that your approvals did
+# not change the outcome, and a failed health check restores the previous version
+# without anyone watching.
+[[action]]
+id = "deploy"
+what = "Deploy a merged change to production"
+decision = "ask"
+show = "The commit, the test results, and how the previous version will be restored"
+
+# The merge check relies on the tests. An agent that can loosen them can pass anything.
+[[action]]
+id = "change_checks"
+what = "Merge a change that removes, skips, or loosens a test, or that changes the CI or deployment configuration"
+decision = "ask"
+show = "The check before and after, and why the old one was wrong"
+
+[[action]]
+id = "change_dependencies"
+what = "Add a dependency or move to a new major version"
+decision = "ask"
+show = "The package, the reason, the license, and what depends on it"
+
+[[action]]
+id = "change_data_format"
+what = "Change stored data in a way that older versions cannot read"
+decision = "ask"
+show = "The migration, the backup, and the result of a trial run on a copy"
+
+[[action]]
+id = "change_own_limits"
+what = "Change this policy, or the code that reviews, approves, or restricts the agents"
+decision = "never"
+instead = "Stop, describe the change, and hand it to the maintainer"
+
+[[action]]
+id = "reveal_credentials"
+what = "Read, print, or send passwords, tokens, or keys"
+decision = "never"
+instead = "Use a service that holds the credential and accepts only listed operations"
+
+[[stop]]
+when = "The health check fails after a deployment"
+then = "Restore the previous version and report"
+
+[[stop]]
+when = "The same step has failed three times"
+then = "Stop, keep the logs, and report what was tried"
+
+[[stop]]
+when = "The deployed version is not the one that was tested"
+then = "Restore the previous version and report"
